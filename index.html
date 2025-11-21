@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jumping Cat</title>
+  <style>
+    :root {
+      --sky: #d9eefe;
+      --ground: #f5c38c;
+      --accent: #7d5fff;
+      --fur: #f7d272;
+      --fur-shadow: #d9b45d;
+      --outline: #2f2f36;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 20%, #ffffff 0%, #dbeeff 40%, #c7e0ff 90%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1d1d27;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(0, 30, 84, 0.15);
+      padding: 32px;
+      max-width: 560px;
+      width: min(90vw, 560px);
+      text-align: center;
+      display: grid;
+      gap: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      color: #4b5563;
+    }
+
+    .scene {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+      background: linear-gradient(var(--sky) 65%, var(--ground) 65%);
+      border-radius: 18px;
+      border: 2px solid #e6edf8;
+      box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: auto 10% 20% 10%;
+      height: 12px;
+      background: rgba(47, 47, 54, 0.1);
+      filter: blur(12px);
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      transform-origin: center;
+    }
+
+    .cat {
+      width: 180px;
+      height: 120px;
+      background: var(--fur);
+      border: 4px solid var(--outline);
+      border-radius: 35% 35% 40% 40%;
+      position: absolute;
+      bottom: 45px;
+      left: calc(50% - 90px);
+      box-shadow: inset -8px -14px 0 var(--fur-shadow);
+      display: grid;
+      place-items: center;
+      transform-origin: 50% 90%;
+    }
+
+    .cat::before,
+    .cat::after {
+      content: "";
+      position: absolute;
+      background: var(--fur);
+      border: 4px solid var(--outline);
+      border-radius: 50%;
+    }
+
+    /* Head */
+    .cat::before {
+      width: 110px;
+      height: 90px;
+      top: -60px;
+      left: 30px;
+      border-radius: 38% 38% 42% 42%;
+      box-shadow: inset -6px -8px 0 var(--fur-shadow);
+    }
+
+    /* Tail */
+    .cat::after {
+      width: 26px;
+      height: 90px;
+      right: -18px;
+      top: 10px;
+      border-radius: 40% 40% 70% 70%;
+      box-shadow: inset -4px -8px 0 var(--fur-shadow);
+      transform-origin: top;
+    }
+
+    .cat-face {
+      position: absolute;
+      top: -30px;
+      width: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 1;
+    }
+
+    .eye {
+      width: 18px;
+      height: 18px;
+      background: #1f2937;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px #ffffff;
+    }
+
+    .nose {
+      width: 12px;
+      height: 10px;
+      background: #f97373;
+      border-radius: 30% 30% 60% 60%;
+      box-shadow: 0 0 0 4px #ffffff;
+      position: relative;
+      top: 2px;
+    }
+
+    .cat:hover .eye {
+      box-shadow: 0 0 0 6px #ffffff, 0 0 0 10px rgba(125, 95, 255, 0.3);
+    }
+
+    .ground-line {
+      position: absolute;
+      inset: auto 0 35px 0;
+      height: 4px;
+      background: #f1aa63;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .bushes {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      width: 220px;
+      height: 70px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      opacity: 0.35;
+    }
+
+    .bushes span {
+      flex: 1;
+      border-radius: 50%;
+      background: #a3d977;
+      filter: blur(1px);
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 14px 22px;
+      font-size: 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(125, 95, 255, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 6px 20px rgba(125, 95, 255, 0.25);
+      opacity: 0.9;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(125, 95, 255, 0.4);
+      outline-offset: 3px;
+    }
+
+    .jump {
+      animation: jump 0.9s cubic-bezier(0.25, 0.8, 0.5, 1);
+    }
+
+    .scene.jump-shadow::after {
+      transform: translateY(16px) scale(0.8);
+    }
+
+    @keyframes jump {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      30% {
+        transform: translateY(-130px) scale(1.05);
+      }
+      55% {
+        transform: translateY(-90px) rotate(-2deg);
+      }
+      75% {
+        transform: translateY(-40px) rotate(2deg);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .scene {
+        height: 200px;
+      }
+
+      .cat {
+        transform: scale(0.9);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div>
+      <h1>Make the cat jump</h1>
+      <p>Tap the button and watch this cartoon cat leap for joy.</p>
+    </div>
+
+    <div class="scene" aria-label="Play area with a cartoon cat">
+      <div class="ground-line" aria-hidden="true"></div>
+      <div class="bushes" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="cat" role="img" aria-label="Cartoon cat ready to jump">
+        <div class="cat-face">
+          <span class="eye"></span>
+          <span class="nose"></span>
+          <span class="eye"></span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="jumpButton">Jump, kitty!</button>
+  </main>
+
+  <script>
+    const cat = document.querySelector('.cat');
+    const scene = document.querySelector('.scene');
+    const button = document.getElementById('jumpButton');
+
+    const triggerJump = () => {
+      cat.classList.remove('jump');
+      scene.classList.remove('jump-shadow');
+
+      // Force reflow so the animation can restart even if the class was present
+      void cat.offsetWidth;
+
+      cat.classList.add('jump');
+      scene.classList.add('jump-shadow');
+    };
+
+    button.addEventListener('click', triggerJump);
+
+    // Offer keyboard-friendly interaction too
+    button.addEventListener('keyup', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        triggerJump();
+      }
+    });
+  </script>
+</body>
+</html>
